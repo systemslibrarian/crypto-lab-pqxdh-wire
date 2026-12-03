@@ -65,7 +65,7 @@ export async function runAlice(
   }
   const sessionKey = deriveSessionKey(components)
 
-  // Revision 2 binds the KEM public key in AD for KEMs that do not encode it in CT.
+  // This teaching profile binds the raw KEM public key in locally reconstructed AD.
   const associatedData = concatBytes(
     identity.publicKey,
     bundle.identityDhPublic,

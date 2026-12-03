@@ -3,6 +3,7 @@ import { sha512 } from '@noble/hashes/sha2.js'
 import { concatBytes, utf8ToBytes } from '@noble/hashes/utils.js'
 
 export const F_PREFIX = new Uint8Array(32).fill(0xff)
+// Classroom label. Revision 3 §2.1 requires an application identifier of at least eight ASCII bytes.
 export const PQXDH_INFO = utf8ToBytes('PQXDH_CURVE25519_SHA-512_ML-KEM-1024')
 
 export interface KdfComponents {

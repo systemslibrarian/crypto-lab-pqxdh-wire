@@ -1,4 +1,5 @@
 import { hkdfSync } from 'node:crypto'
+import AxeBuilder from '@axe-core/playwright'
 
 import { expect, test, type Page } from '@playwright/test'
 
@@ -35,6 +36,29 @@ test('recomputes the displayed SK independently from displayed KDF inputs', asyn
   await expect(page.locator('[data-test="value-sk"]')).toHaveText(expected)
   await expect(page.locator('[data-test="alice-sk"]')).toHaveText(expected)
   await expect(page.locator('[data-test="bob-sk"]')).toHaveText(expected)
+})
+
+test('labels each X25519 transcript branch and separates local AD from the message fields', async ({ page }) => {
+  await completeHandshake(page)
+  await expect(page.locator('#bundle-title')).toContainText('supplied signing key')
+  await expect(page.locator('#bundle-title')).toContainText('authenticated channel')
+  await expect(page.locator('#message-panel dt')).toContainText(['Locally reconstructed AD'])
+  await expect(page.locator('[data-claim="wire-ad-bytes"]')).toHaveAttribute('data-value', '1632')
+  await expect(page.locator('#comparison-panel')).toContainText('keeps those values for inspection until Reset')
+
+  await page.getByText('Open the transcript diff', { exact: true }).click()
+  const withDh4 = page.getByRole('row').filter({ hasText: 'KDF input with DH4' })
+  await expect(withDh4.getByRole('cell')).toHaveText(['160 bytes', '192 bytes'])
+  const withoutDh4 = page.getByRole('row').filter({ hasText: 'KDF input without DH4' })
+  await expect(withoutDh4.getByRole('cell')).toHaveText(['128 bytes', '160 bytes'])
+  await page.getByText('Implementation profile and deviations', { exact: true }).click()
+  await expect(page.getByText(/Its application component/)).toContainText('at least 8')
+  const { violations } = await new AxeBuilder({ page })
+    .include('#message-panel')
+    .include('#comparison-panel')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(violations).toEqual([])
 })
 
 test('names each real rejection cause', async ({ page }) => {

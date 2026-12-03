@@ -6,7 +6,7 @@ PQXDH Wire is an interactive, browser-only walkthrough of Signal's PQXDH Revisio
 
 The lab teaches one boundary: adding an independent post-quantum KEM secret to the X3DH transcript prevents a modeled future curve break from recovering the initial session key. The curve and lattice breaks are explicitly modeled by handing private values to an adversary module; no quantum algorithm runs in the browser.
 
-This is not production cryptography. It uses Ed25519 instead of XEdDSA and standardized FIPS 203 ML-KEM-1024 instead of Revision 3's example CRYSTALS-KYBER-1024. Kyber round 3 and ML-KEM are not wire-compatible. Reset best-effort overwrites the live handshake's retained secret arrays and removes rendered key text, but JavaScript cannot guarantee secure erasure; reload discards the page context.
+This is not production cryptography. It uses Ed25519 instead of XEdDSA and standardized FIPS 203 ML-KEM-1024 instead of Revision 3's example CRYSTALS-KYBER-1024. Kyber round 3 and ML-KEM are not wire-compatible. The classroom HKDF label uses the five-byte application component `PQXDH`. Revision 3 §2.1 requires at least eight ASCII bytes for that component. Reset best-effort overwrites the live handshake's retained secret arrays and removes rendered key text, but JavaScript cannot guarantee secure erasure; reload discards the page context.
 
 ## Exhibits
 
@@ -16,7 +16,11 @@ This is not production cryptography. It uses Ed25519 instead of XEdDSA and stand
 4. **Reuse the fallback** — exhaust one-time PQ prekeys and watch the page measure three facts before it says anything: that the served key really is the last-resort key, that both sessions cite one PQ prekey id, and that the per-session KEM secrets still differ. It does not claim reuse alone reveals either session key.
 5. **Forge authentication** — grant an active model Bob's classical signing and curve identity secrets; every check passes while Alice talks to the adversary.
 6. **Follow the ratchet** — run a reduced three-step X25519 root-key model. The adversary keeps its own root chain, advanced only from the public transcript plus whatever the model grants it, so `HEALED` and `NO RECOVERY — OBSERVER STILL READS EACH ROOT` are outcomes of comparing the two chains. Root changes alone do not establish recovery.
-7. **Diff X3DH and PQXDH** — inspect the 32-byte KDF addition and the 1,568-byte KEM ciphertext. The initial message also references the PQ prekey. Total overhead depends on the encoding.
+7. **Diff X3DH and PQXDH** — inspect the 32-byte KDF addition and the 1,568-byte KEM ciphertext. For X25519, the full KDF inputs are 160 and 192 bytes with DH4, or 128 and 160 bytes without it. The initial message also references the PQ prekey. Total overhead depends on the encoding.
+
+The two prekey signatures are checked under the bundle’s supplied signing key. Verifying the intended contact’s identity key requires a separate authenticated channel (§4.1). Each peer reconstructs AES-GCM associated data locally from the two raw 32-byte X25519 keys and the 1,568-byte ML-KEM key. The resulting 1,632 bytes are separate from the transmitted fields. Revision 3 requires including the encoded KEM key when the KEM ciphertext itself does not bind it (§§3.3–3.4, 4.12).
+
+Revision 3 discards both peers’ DH outputs and KEM shared secrets after key derivation. Alice also discards her ephemeral private key, and Bob discards any consumed one-time private prekeys after successful authentication (§§3.3–3.4). The teaching view retains these values until Reset attempts to overwrite them.
 
 ## When to Use It
 

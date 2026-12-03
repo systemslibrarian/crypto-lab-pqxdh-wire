@@ -113,10 +113,11 @@ app.innerHTML = `
           <span class="mini-label">INITIAL MESSAGE</span>
           <strong id="message-title">Alice sends public keys, prekey IDs, ML-KEM ciphertext, and AES-GCM ciphertext</strong>
           <p class="wire-verdict" id="wire-secrecy-output" data-verdict="wire-secrecy" data-result="pending" role="status" aria-live="polite">Initial message not built yet</p>
+          <p>Each peer reconstructs associated data for AES-GCM from the raw public keys. These bytes are separate from the transmitted fields.</p>
         </div>
         <dl class="message-metrics">
           <div><dt>KEM CT</dt><dd data-claim="wire-kem-ct-bytes" data-value="">pending</dd></div>
-          <div><dt>AD</dt><dd data-claim="wire-ad-bytes" data-value="">pending</dd></div>
+          <div><dt>Locally reconstructed AD</dt><dd data-claim="wire-ad-bytes" data-value="">pending</dd></div>
           <div><dt>Total size of searched values</dt><dd data-claim="wire-scanned-secret-bytes" data-value="">pending</dd></div>
           <div><dt>Total size of whole-value matches</dt><dd data-claim="wire-secret-bytes" data-value="">pending</dd></div>
         </dl>
@@ -131,6 +132,7 @@ app.innerHTML = `
           <div><dt>Alice</dt><dd><code data-test="alice-sk">pending</code></dd></div>
           <div><dt>Bob</dt><dd><code data-test="bob-sk">pending</code></dd></div>
         </dl>
+        <p class="retention-note">Revision 3 discards the DH and KEM shared secrets after deriving the key. Alice also discards her ephemeral private key, and Bob discards any consumed one-time private prekeys after successful authentication. This lab keeps those values for inspection until Reset attempts to overwrite them.</p>
       </section>
     </section>
 
@@ -230,7 +232,7 @@ app.innerHTML = `
         <summary>Open the transcript diff</summary>
         <div class="table-scroll" tabindex="0" role="region" aria-label="X3DH and PQXDH transcript comparison">
           <table>
-            <thead><tr><th>Field</th><th>X3DH</th><th>PQXDH Revision 3 profile</th></tr></thead>
+            <thead><tr><th>Field</th><th>X3DH</th><th>PQXDH teaching profile</th></tr></thead>
             <tbody>${diffRows}</tbody>
           </table>
         </div>
@@ -239,7 +241,8 @@ app.innerHTML = `
         <summary>Implementation profile and deviations</summary>
         <div class="disclosure-copy">
           <p><strong>Real:</strong> Noble X25519 and strict Ed25519, Noble ML-KEM-1024, HKDF-SHA-512, and WebCrypto AES-256-GCM. Alice and Bob derive independently. Reset overwrites the live handshake's retained secret arrays and clears rendered key text on a best-effort basis; JavaScript cannot guarantee secure erasure.</p>
-          <p><strong>Profile:</strong> <code>F || DH1 || DH2 || DH3 || DH4 || SS</code>, zero SHA-512-length salt, and info <code>PQXDH_CURVE25519_SHA-512_ML-KEM-1024</code>. Associated data binds <code>IK_A || IK_B || PQPK_B</code>.</p>
+          <p><strong>Profile:</strong> <code>F || DH1 || DH2 || DH3 || DH4 || SS</code>, with DH4 omitted when Bob has no one-time curve prekey, and a zero SHA-512-length salt. The classroom HKDF label is <code>PQXDH_CURVE25519_SHA-512_ML-KEM-1024</code>. Its application component <code>PQXDH</code> is 5 ASCII bytes. Revision 3 requires at least 8 for that component.</p>
+          <p><strong>Associated data:</strong> This lab concatenates the two raw X25519 public keys and the raw ML-KEM public key, giving 32 + 32 + 1,568 = 1,632 bytes reconstructed locally. Revision 3 requires including the encoded KEM key when the KEM ciphertext itself does not bind it.</p>
           <p><strong>Deviation:</strong> Revision 3 specifies XEdDSA and gives CRYSTALS-KYBER-1024 as its example. This browser lab uses separate strict Ed25519 signatures and standardized FIPS 203 ML-KEM-1024. Kyber round 3 and ML-KEM are not wire-compatible.</p>
           <p><strong>Verification scope:</strong> three spec KATs pass: one RFC 7748 X25519 vector, one RFC 5869 HKDF vector, and NIST ACVP FIPS 203 ML-KEM-1024 keyGen case tgId 3 / tcId 51. Alice and Bob independently derive the same key in this lab. That checks internal consistency. Byte-for-byte interoperability with libsignal has not been verified.</p>
           <p><strong>Research update (15 November 2026):</strong> Cheval, Jacomme and Richards (ePrint 2026/727, in the record below) reported two forward-secrecy weaknesses in libsignal's handling of the PQXDH initial message, both fixed in libsignal within a week of their reports: a message for a session with no one-time curve prekey could be replayed by mangling Alice's X25519 ephemeral key with a small-order component so Bob derived two sessions with one SK, and an unconfirmed initial state holding Bob's signed-prekey secret could be stored when the confirmation ciphertext was tried against other sessions. Both need a later compromise of stored state, and the weak-state issue additionally requires the ML-KEM/Kyber component to be broken (a loss of PQXDH's hybrid forward secrecy). This single-session lab has no replay handling and no torsion-free check; the last-resort exhibit measures prekey reuse only.</p>
@@ -345,6 +348,7 @@ async function advanceHandshake(): Promise<void> {
     }
     step += 1
     renderHandshake()
+    if (step === 5) renderThreatModel()
   } catch (error) {
     protocolStatus.dataset.result = 'alarm'
     protocolStatus.textContent = `ABORT — ${error instanceof Error ? error.message : 'unknown error'}`
@@ -390,7 +394,7 @@ function renderHandshake(): void {
   bundlePanel.hidden = step < 1
   if (bundle) {
     requiredElement('#bundle-title').textContent = alice
-      ? 'Alice verified both prekey signatures before deriving her secrets'
+      ? 'Alice verified both prekey signatures under the bundle’s supplied signing key. Confirm Bob’s identity key separately through an authenticated channel.'
       : 'Signed prekeys published; Alice has not verified them yet'
     requiredElement('#bundle-spk').textContent = bundle.signedPrekeyId
     requiredElement('#bundle-opk').textContent = bundle.oneTimePrekeyId ?? 'exhausted'

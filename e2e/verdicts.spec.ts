@@ -57,6 +57,23 @@ test('handshake-status reports the measured 32-byte comparison', async ({ page }
   })
 })
 
+test('handshake completion updates the adjacent idle status', async ({ page }) => {
+  const controls = page.locator('#quantum-toggle')
+  await expect(controls).toBeDisabled()
+  await completeHandshake(page)
+  await expect(controls).toBeEnabled()
+  await expectVerdict(page, 'adversary-model', {
+    contains: 'NO MODEL ACTIVE',
+    result: 'pass',
+  })
+  await page.locator('#step-button').click()
+  await expect(controls).toBeDisabled()
+  await expectVerdict(page, 'adversary-model', {
+    contains: 'Complete the handshake',
+    result: 'pending',
+  })
+})
+
 test('session-key-match renders the byte-for-byte verdict, not a canned banner', async ({
   page,
 }) => {
