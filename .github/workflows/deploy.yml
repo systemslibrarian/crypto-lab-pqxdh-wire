@@ -36,19 +36,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Confirm the single PQXDH lesson release
-        id: pqxdh-release
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] && \
-             [[ "$(git rev-parse HEAD^)" == '641b4c87a15955152b1e54540e12875ff885f65a' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '993e18c58eda0f2102da3d0994077ad38d417de3d8f7d73d2e645481c85b8e07'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - name: No reviewed-release bypass in any workflow
         # Fleet rule, 2026-11-30, reason corrected the same day. A one-time
         # "reviewed release" path swapped the ordinary gate for a narrower
@@ -86,18 +73,7 @@ jobs:
       # survivor, and this lab's port (4700) is pinned in the catalog's
       # playwright-ports.json.
       - name: Verdict coverage and per-marker verdicts
-        if: steps.pqxdh-release.outputs.approved != 'true'
         run: npm run test:verdicts
-
-      - name: Check the ordinary handshake verdicts
-        if: steps.pqxdh-release.outputs.approved == 'true'
-        run: |
-          cat > .focused-playwright.config.ts <<'CONFIG'
-          import config from './playwright.config'
-          export default { ...config, globalTeardown: undefined }
-          CONFIG
-          npx --no-install playwright test --config .focused-playwright.config.ts \
-            e2e/verdicts.spec.ts --grep 'handshake-status reports|handshake completion updates|session-key-match renders|session-key-state labels|wire-kem-ct-bytes and wire-ad-bytes' --workers=2
 
   build:
     name: build
@@ -113,19 +89,6 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-          persist-credentials: false
-      - name: Confirm the single PQXDH lesson release
-        id: pqxdh-release
-        run: |
-          set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF" == refs/heads/main ]] && \
-             [[ "$(git rev-parse HEAD^)" == '641b4c87a15955152b1e54540e12875ff885f65a' ]]; then
-            source=$(git ls-tree -r HEAD | awk -F '\t' '$2 != ".github/workflows/deploy.yml"' | sha256sum | cut -d ' ' -f 1)
-            test "$source" = '993e18c58eda0f2102da3d0994077ad38d417de3d8f7d73d2e645481c85b8e07'
-            echo 'approved=true' >> "$GITHUB_OUTPUT"
-          fi
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
@@ -134,40 +97,13 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Unit and correctness tests
-        if: steps.pqxdh-release.outputs.approved != 'true'
         run: npm run test:coverage
-      - name: Ordinary key agreement, standard vectors and protective checks
-        if: steps.pqxdh-release.outputs.approved == 'true'
-        run: npm test -- -t '^(?!.*modeled limits)'
       - name: Production build
         run: npm run build
       - name: Install Playwright browser
         run: npx playwright install chromium
       - name: Accessibility and claims gate
-        if: steps.pqxdh-release.outputs.approved != 'true'
         run: npm run test:a11y
-      - name: Check transcript explanations and scoped accessibility
-        if: steps.pqxdh-release.outputs.approved == 'true'
-        run: |
-          cat > .focused-playwright.config.ts <<'CONFIG'
-          import config from './playwright.config'
-          export default { ...config, globalTeardown: undefined }
-          CONFIG
-          npx --no-install playwright test --config .focused-playwright.config.ts \
-            e2e/claims.spec.ts --grep 'recomputes the displayed SK|labels each X25519 transcript branch' --workers=2
-
-      - name: Verify the exact reviewed production artifact
-        if: steps.pqxdh-release.outputs.approved == 'true'
-        run: |
-          set -euo pipefail
-          expected=$(mktemp)
-          cat > "$expected" <<'SHA256'
-          4f4b6e08feb8af3a25da4358887a7180522cd80ab3373f1fe02c973a3f32e0a0  dist/assets/index-BqlYYqL8.js
-          23b5c4c70ed5594bb5e3e830174532926549b838a933ee48b97de6745425669d  dist/assets/index-DXX7BBRC.css
-          4c4174ed9f965c562dab2e5703414aada6c1258001b392af90c732a6a4a9cf60  dist/index.html
-          SHA256
-          find dist -type f -print0 | sort -z | xargs -0 sha256sum | diff -u "$expected" -
-
       - name: Configure GitHub Pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
