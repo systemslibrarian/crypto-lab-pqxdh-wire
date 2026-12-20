@@ -39,7 +39,7 @@ app.innerHTML = `
       </div>
       <aside class="cl-hero-why" aria-label="Why it matters">
         <span class="cl-hero-why-label">WHY IT MATTERS</span>
-        <p class="cl-hero-why-text">Quantum computers already exist. A machine powerful and reliable enough to break X25519 could endanger recorded handshakes. PQXDH protects the initial session key against that future decryption threat, while leaving authentication and later classical ratcheting as separate problems.</p>
+        <p class="cl-hero-why-text">Quantum computers exist today. A fault-tolerant machine can still be too small or slow for Q-Day, when it could compromise an exchange like X25519 at real key sizes. PQXDH protects the initial session key against that future decryption threat, while leaving authentication and later classical ratcheting as separate problems.</p>
       </aside>
     </header>
 
