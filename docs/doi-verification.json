@@ -1,0 +1,84 @@
+{
+  "checkedUtc": "2026-12-21T13:09:11.171636+00:00",
+  "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
+  "records": [
+    {
+      "catalogId": "CL18696",
+      "catalogRowAtCheck": 43729,
+      "doi": "10.17487/RFC7748",
+      "crossrefDoi": "10.17487/rfc7748",
+      "title": "Elliptic Curves for Security",
+      "authors": [
+        "A. Langley",
+        "M. Hamburg",
+        "S. Turner"
+      ],
+      "year": "2016",
+      "publisher": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc7748",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC7748",
+      "note": null
+    },
+    {
+      "catalogId": "CL11489",
+      "catalogRowAtCheck": 35055,
+      "doi": "10.6028/NIST.FIPS.203",
+      "crossrefDoi": "10.6028/nist.fips.203",
+      "title": "Module-lattice-based key-encapsulation mechanism standard",
+      "authors": [
+        "National Institute of Standards and Technology (US)"
+      ],
+      "year": "2024",
+      "publisher": "National Institute of Standards and Technology (U.S.)",
+      "crossrefPages": null,
+      "officialSource": "https://csrc.nist.gov/pubs/fips/203/final",
+      "crossrefSource": "https://api.crossref.org/works/10.6028/NIST.FIPS.203",
+      "note": null
+    },
+    {
+      "catalogId": "CL18604",
+      "catalogRowAtCheck": 43637,
+      "doi": "10.17487/RFC5869",
+      "crossrefDoi": "10.17487/rfc5869",
+      "title": [
+        "HMAC-based Extract-and-Expand Key Derivation Function (HKDF)"
+      ],
+      "subtitle": [],
+      "authors": [
+        "H. Krawczyk",
+        "P. Eronen"
+      ],
+      "editors": [],
+      "year": 2010,
+      "publisher": "RFC Editor",
+      "crossrefPages": null,
+      "officialSource": "https://www.rfc-editor.org/info/rfc5869",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC5869",
+      "note": null
+    }
+  ],
+  "otherReferences": [
+    {
+      "label": "PQXDH specification",
+      "citation": "Ehren Kret, Rolfe Schmidt. The PQXDH Key Agreement Protocol. Revision 3, 2023-05-24.",
+      "doi": null,
+      "catalogId": "CL18914",
+      "checkedUtc": "2026-12-21",
+      "officialSource": "https://signal.org/docs/specifications/pqxdh/",
+      "linkLabel": "Official specification",
+      "noDoiReason": "No DOI is displayed for the cited specification; its official source and revision metadata are retained.",
+      "note": "Protocol reference; the lab separately documents its signature and KEM implementation choices.",
+      "title": "The PQXDH Key Agreement Protocol",
+      "authors": [
+        "Ehren Kret",
+        "Rolfe Schmidt"
+      ],
+      "editors": [],
+      "date": "2023-05-24",
+      "version": 3,
+      "catalogRowAtCheck": 43947,
+      "lastUpdated": "2024-01-23"
+    }
+  ]
+}

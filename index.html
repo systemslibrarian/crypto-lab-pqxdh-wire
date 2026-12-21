@@ -41,7 +41,22 @@
         <a href="#sources">SOURCES</a>
       </nav>
     </header>
-    <main id="app" tabindex="-1"></main>
+    <main id="app" tabindex="-1"></main><!-- BEGIN GENERATED FURTHER READING -->
+
+<section id="further-reading" aria-labelledby="further-reading-title">
+    <h2 id="further-reading-title">Further reading</h2>
+    <p>Construction references and implementation specifications for the protocols used in this lab.</p>
+    <ul role="list">
+      <li role="listitem"><strong>PQXDH specification.</strong> Ehren Kret, Rolfe Schmidt. The PQXDH Key Agreement Protocol. Revision 3, 2023-05-24. <a href="https://signal.org/docs/specifications/pqxdh/" target="_blank" rel="noopener noreferrer">Official specification</a>. Protocol reference; the lab separately documents its signature and KEM implementation choices.</li>
+      <li role="listitem"><strong>X25519 primitive.</strong> A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016. <a href="https://doi.org/10.17487/RFC7748" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC7748</a>. The function and encoding specification used by the handshake.</li>
+      <li role="listitem"><strong>ML-KEM primitive.</strong> National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. <a href="https://doi.org/10.6028/NIST.FIPS.203" target="_blank" rel="noopener noreferrer">doi:10.6028/NIST.FIPS.203</a>. The algorithm standard for the lab’s selected KEM instance.</li>
+      <li role="listitem"><strong>HKDF primitive.</strong> Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010. <a href="https://doi.org/10.17487/RFC5869" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC5869</a>. The extract-and-expand KDF used for the shared-secret derivation.</li>
+    </ul>
+  </section>
+
+<!-- END GENERATED FURTHER READING -->
+
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
