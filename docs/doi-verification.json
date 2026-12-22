@@ -1,5 +1,5 @@
 {
-  "checkedUtc": "2026-12-21T13:09:11.171636+00:00",
+  "checkedUtc": "2026-12-22T00:31:58.571133+00:00",
   "scope": "Bibliographic DOI, author and edition checks for defining constructions and secure-implementation standards. No changes to cryptographic algorithms, attack exercises, hardness estimates or existing research claims; rollout acceptance states unchanged.",
   "records": [
     {
@@ -56,6 +56,27 @@
       "officialSource": "https://www.rfc-editor.org/info/rfc5869",
       "crossrefSource": "https://api.crossref.org/works/10.17487/RFC5869",
       "note": null
+    },
+    {
+      "doi": "10.17487/RFC8032",
+      "crossrefDoi": "10.17487/rfc8032",
+      "title": "Edwards-Curve Digital Signature Algorithm (EdDSA)",
+      "authors": [
+        "S. Josefsson",
+        "I. Liusvaara"
+      ],
+      "editors": [],
+      "year": 2017,
+      "publisher": "RFC Editor",
+      "citation": "S. Josefsson, I. Liusvaara. Edwards-Curve Digital Signature Algorithm (EdDSA). RFC 8032, RFC Editor, 2017.",
+      "officialSource": "https://www.rfc-editor.org/info/rfc8032",
+      "crossrefSource": "https://api.crossref.org/works/10.17487/RFC8032",
+      "catalogId": "CL18623",
+      "checkedUtc": "2026-12-22T00:31:58.571102+00:00",
+      "primaryMetadataSource": "https://www.rfc-editor.org/rfc/rfc8032.html",
+      "editionNote": "January 2017 Informational IRTF RFC. The lab explicitly uses Ed25519 in place of the PQXDH Revision 3 XEdDSA choice; this reference does not erase that documented substitution.",
+      "catalogRowAtCheck": 43656,
+      "catalogIdentityStatus": "Previously verified exact-DOI catalog identity retained; the catalog was not independently re-reviewed in this batch."
     }
   ],
   "otherReferences": [
@@ -80,5 +101,6 @@
       "catalogRowAtCheck": 43947,
       "lastUpdated": "2024-01-23"
     }
-  ]
+  ],
+  "enrichmentScope": "Add directly relevant implementation references for existing message encryption and signature verification; preserve prior citations, protocol implementation choices and rollout acceptance states."
 }

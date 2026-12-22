@@ -233,6 +233,7 @@ All operations run on the main browser thread for inspectability. A handshake pe
 - **X25519 primitive.** A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016. [doi:10.17487/RFC7748](https://doi.org/10.17487/RFC7748). The function and encoding specification used by the handshake.
 - **ML-KEM primitive.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). The algorithm standard for the lab’s selected KEM instance.
 - **HKDF primitive.** Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). The extract-and-expand KDF used for the shared-secret derivation.
+- **Ed25519 prekey signatures.** S. Josefsson, I. Liusvaara. Edwards-Curve Digital Signature Algorithm (EdDSA). RFC 8032, RFC Editor, 2017. [doi:10.17487/RFC8032](https://doi.org/10.17487/RFC8032). The signature specification for this lab’s Ed25519 prekey checks. Its documented Ed25519 substitution for PQXDH Revision 3’s XEdDSA remains a teaching-model difference.
 
 <!-- END GENERATED FURTHER READING -->
 
