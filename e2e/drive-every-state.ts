@@ -38,6 +38,8 @@ import { expect, type Page } from '@playwright/test'
  *
  * - `.skip-link` — focusing it moves focus and paints an outline; it renders no
  *   claim and changes no marker. The a11y gate drives it instead.
+ * - the `.exhibit-strip` links — in-page jumps to the five exhibit sections; they
+ *   scroll and underline the exhibit in view, render no claim and change no marker.
  * - the `DID NOT HEAL` branch of `#ratchet-button` — not reachable through any
  *   control, only under the `ratchet-grant-is-not-a-recovery` mutation, which is
  *   exactly where it is exercised.

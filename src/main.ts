@@ -43,6 +43,16 @@ app.innerHTML = `
       </aside>
     </header>
 
+    <nav class="exhibit-strip" aria-label="Exhibits">
+      <ol role="list">
+        <li><a class="exhibit-strip-item" href="#exhibit-1"><span class="exhibit-strip-num" aria-hidden="true">01</span> Live handshake</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-2"><span class="exhibit-strip-num" aria-hidden="true">02</span> Adversary workbench</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-3"><span class="exhibit-strip-num" aria-hidden="true">03</span> Break it yourself</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-4"><span class="exhibit-strip-num" aria-hidden="true">04</span> What PQXDH does not buy</a></li>
+        <li><a class="exhibit-strip-item" href="#exhibit-5"><span class="exhibit-strip-num" aria-hidden="true">05</span> Byte-level difference</a></li>
+      </ol>
+    </nav>
+
     <section class="intro-band" aria-labelledby="intro-title">
       <p class="eyebrow">THE IDEA</p>
       <h2 id="intro-title">Five secrets enter. Breaking only four is not enough.</h2>
@@ -52,7 +62,7 @@ app.innerHTML = `
       </div>
     </section>
 
-    <section class="workbench-band" aria-labelledby="workbench-title">
+    <section class="workbench-band" id="exhibit-1" aria-labelledby="workbench-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">LIVE HANDSHAKE</p>
@@ -136,7 +146,7 @@ app.innerHTML = `
       </section>
     </section>
 
-    <section class="threat-band" aria-labelledby="threat-title">
+    <section class="threat-band" id="exhibit-2" aria-labelledby="threat-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">ADVERSARY WORKBENCH</p>
@@ -163,7 +173,7 @@ app.innerHTML = `
       <p class="what-this-isnt"><strong>What this isn't:</strong> the browser does not run Shor's algorithm or break ML-KEM. Private values are deliberately handed to a recomputation module so its inputs can be inspected and tested.</p>
     </section>
 
-    <section class="break-band" aria-labelledby="break-title">
+    <section class="break-band" id="exhibit-3" aria-labelledby="break-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">BREAK IT YOURSELF</p>
@@ -199,7 +209,7 @@ app.innerHTML = `
       </div>
     </section>
 
-    <section class="limits-band" aria-labelledby="limits-title">
+    <section class="limits-band" id="exhibit-4" aria-labelledby="limits-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow">WHAT PQXDH DOES NOT BUY</p>
@@ -225,7 +235,7 @@ app.innerHTML = `
       <p class="what-this-isnt"><strong>What this isn't:</strong> this is one DH-root update, not the Double Ratchet message-key schedule, skipped-key handling, or full protocol. SPQR and the Triple Ratchet add post-quantum healing; deniability proofs and prekey-server behavior are also out of scope.</p>
     </section>
 
-    <section class="detail-band" aria-labelledby="detail-title">
+    <section class="detail-band" id="exhibit-5" aria-labelledby="detail-title">
       <p class="eyebrow">BYTE-LEVEL DIFFERENCE</p>
       <h2 id="detail-title">X3DH becomes PQXDH at one boundary</h2>
       <details>
@@ -264,10 +274,30 @@ app.innerHTML = `
       </ul>
     </section>
   </div>
-  <footer class="scripture-footer">
-    <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
-  </footer>
 `
+
+// The exhibit strip: underline the exhibit in view, and land a shared
+// #exhibit-N link once the page above has been drawn into #app.
+const stripLinks = [...app.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item')]
+const stripTargets = stripLinks
+  .map((link) => document.getElementById(link.hash.slice(1)))
+  .filter((section): section is HTMLElement => section !== null)
+if ('IntersectionObserver' in window) {
+  const inView = new Map<Element, boolean>()
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) inView.set(entry.target, entry.isIntersecting)
+      const current = stripTargets.find((section) => inView.get(section))
+      for (const link of stripLinks) {
+        if (current && link.hash === `#${current.id}`) link.setAttribute('aria-current', 'true')
+        else link.removeAttribute('aria-current')
+      }
+    },
+    { rootMargin: '0px 0px -60% 0px' },
+  )
+  for (const section of stripTargets) observer.observe(section)
+}
+if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView()
 
 function materialBox(name: string, detail: string, testId: string): string {
   return `
