@@ -35,7 +35,7 @@
     "doi": "10.1109/csf.2016.19",
     "catalogId": "EP2016-0221",
     "checkedUtc": "2026-12-23",
-    "note": "Gives the first definitions of security for a party whose secrets have already been compromised and shows when it can and cannot be achieved; the reduced ratchet exhibit tests that healing, which a classical X25519 step gives against a classical observer but not against the curve-break model."
+    "note": "Gives the first definitions of security for a party whose secrets have already been compromised and explains how it can and cannot be achieved; the reduced ratchet exhibit tests that healing, which a classical X25519 step gives against a classical observer but not against the curve-break model."
   },
   {
     "label": "X25519 primitive",

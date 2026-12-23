@@ -287,7 +287,9 @@ if ('IntersectionObserver' in window) {
   const observer = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) inView.set(entry.target, entry.isIntersecting)
-      const current = stripTargets.find((section) => inView.get(section))
+      // The last section in the top band, not the first: after a jump the previous section's
+      // last pixels (the scroll margin) are still in view above the target.
+      const current = stripTargets.filter((section) => inView.get(section)).at(-1)
       for (const link of stripLinks) {
         if (current && link.hash === `#${current.id}`) link.setAttribute('aria-current', 'true')
         else link.removeAttribute('aria-current')
