@@ -77,6 +77,42 @@
       "editionNote": "January 2017 Informational IRTF RFC. The lab explicitly uses Ed25519 in place of the PQXDH Revision 3 XEdDSA choice; this reference does not erase that documented substitution.",
       "catalogRowAtCheck": 43656,
       "catalogIdentityStatus": "Previously verified exact-DOI catalog identity retained; the catalog was not independently re-reviewed in this batch."
+    },
+    {
+      "catalogId": "CL091",
+      "doi": "10.1109/sp63933.2026.00120",
+      "title": "Automated Formal Analysis of Signal's Double Ratchet: Attacks, Fixes and Security Proofs",
+      "authors": [
+        "Vincent Cheval",
+        "Charlie Jacomme",
+        "Jessica Richards"
+      ],
+      "year": 2026,
+      "venue": "IEEE Symposium on Security and Privacy (S&P)",
+      "pages": "1522-1538",
+      "citation": "Vincent Cheval, Charlie Jacomme, Jessica Richards. Automated Formal Analysis of Signal\u2019s Double Ratchet: Attacks, Fixes and Security Proofs. IEEE Symposium on Security and Privacy (S&P), 2026.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp63933.2026.00120",
+      "abstractChecked": "OpenAlex abstract read: first formal analysis of the whole Double Ratchet, partial results for its composition with PQXDH, three attacks that weakened or broke forward secrecy (two confirmed in the main implementation, one in the specification), all reported and fixed. Which two touch the PQXDH initial message is this lab's own research update, not a claim of the abstract.",
+      "catalogIdentityStatus": "Exact DOI, title, year and first author matched against Master Catalog row CL091 on 2026-12-23."
+    },
+    {
+      "catalogId": "EP2016-0221",
+      "doi": "10.1109/csf.2016.19",
+      "title": "On Post-compromise Security",
+      "authors": [
+        "Katriel Cohn-Gordon",
+        "Cas J. F. Cremers",
+        "Luke Garratt"
+      ],
+      "year": 2016,
+      "venue": "IEEE Computer Security Foundations Symposium (CSF)",
+      "pages": "164-178",
+      "citation": "Katriel Cohn-Gordon, Cas Cremers, Luke Garratt. On Post-Compromise Security. IEEE Computer Security Foundations Symposium (CSF), 2016.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/csf.2016.19",
+      "abstractChecked": "OpenAlex abstract read: first informal and formal definitions of post-compromise security for communication with a party whose secrets are already compromised, with constructions and insights on how it can and cannot be achieved. The link to the reduced ratchet exhibit is this lab's own.",
+      "catalogIdentityStatus": "Exact DOI, year and first author matched against Master Catalog row EP2016-0221 on 2026-12-23. The catalog title is 'Post-Compromise Security'; OpenAlex and the ePrint (2016/221) give 'On Post-Compromise Security', which the citation uses."
     }
   ],
   "otherReferences": [
@@ -100,6 +136,29 @@
       "version": 3,
       "catalogRowAtCheck": 43947,
       "lastUpdated": "2024-01-23"
+    },
+    {
+      "label": "Formal analysis of PQXDH",
+      "citation": "Karthikeyan Bhargavan, Charlie Jacomme, Franziskus Kiefer, Rolfe Schmidt. Formal verification of the PQXDH Post-Quantum key agreement protocol for end-to-end secure messaging. USENIX Security Symposium, 2024.",
+      "doi": null,
+      "catalogId": "CL1527",
+      "checkedUtc": "2026-12-23",
+      "officialSource": "https://www.usenix.org/conference/usenixsecurity24/presentation/bhargavan",
+      "linkLabel": "USENIX Security 2024 paper",
+      "noDoiReason": "USENIX Security proceedings papers carry no DOI; OpenAlex W4403362997 lists this paper without one, so the link is the official USENIX page.",
+      "title": "Formal verification of the PQXDH Post-Quantum key agreement protocol for end-to-end secure messaging",
+      "authors": [
+        "Karthikeyan Bhargavan",
+        "Charlie Jacomme",
+        "Franziskus Kiefer",
+        "Rolfe Schmidt"
+      ],
+      "year": 2024,
+      "venue": "USENIX Security Symposium",
+      "pages": "469-486",
+      "metadataSource": "https://api.openalex.org/works/W4403362997",
+      "abstractChecked": "OpenAlex abstract read: formal specification of PQXDH analysed with ProVerif and CryptoVerif for X3DH's guarantees, post-quantum forward secrecy against harvest-now-decrypt-later attacks and deployment alongside X3DH; several flaws found in the specification, none exploitable in the Signal application, and an updated specification developed with the designers.",
+      "catalogIdentityStatus": "Title, year and first author matched against Master Catalog row CL1527 (no DOI) on 2026-12-23."
     }
   ],
   "enrichmentScope": "Add directly relevant implementation references for existing message encryption and signature verification; preserve prior citations, protocol implementation choices and rollout acceptance states."

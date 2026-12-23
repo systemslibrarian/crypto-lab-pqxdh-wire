@@ -51,6 +51,12 @@ Signal introduced PQXDH to resist harvest-now-decrypt-later attacks against asyn
 
 Signal announced SPQR and the Triple Ratchet on 2025-10-02 to add post-quantum forward secrecy and post-compromise security after session setup.
 
+The specifications on either side of this handshake:
+
+- [Signal X3DH specification](https://signal.org/docs/specifications/x3dh/) — the classical handshake PQXDH extends.
+- [Signal Double Ratchet specification](https://signal.org/docs/specifications/doubleratchet/) — the post-handshake ratchet modeled here only at one reduced boundary.
+- [Signal Protocol and Post-Quantum Ratchets](https://signal.org/blog/spqr/) — where SPQR and the Triple Ratchet take the story next.
+
 ## Research update — 15 November 2026
 
 [Cheval, Jacomme and Richards, ePrint 2026/727](https://eprint.iacr.org/2026/727) (full version of an IEEE S&P 2026 paper, posted 14 April 2026) analysed the Double Ratchet composed with PQXDH in ProVerif and reported two forward-secrecy weaknesses in libsignal's handling of the PQXDH initial message, both of which they say Signal fixed in libsignal within a week of the report: a PQXDH initial message for a session with no one-time curve prekey could be replayed by mangling Alice's X25519 ephemeral public key with a small-order component, so Bob derived two sessions with the same SK (closed by a torsion-free key check); and an unconfirmed initial state holding Bob's signed-prekey private key could be committed to memory when the confirmation ciphertext was tried against other sessions (closed by no longer trying them). Both need a later compromise of stored state to matter — the authors stress the weak-state issue does not affect secrecy or authentication without one — and the replay hit sessions that had no one-time curve prekey and used the signed last-resort PQ prekey. The weak-state issue additionally requires the ML-KEM/Kyber component to be broken: the paper frames it, under the assumption that Kyber is insecure and X25519 is secure, as a loss of PQXDH's hybrid forward secrecy. Exhibit 4 here reuses that last-resort key but measures only the reuse itself; this single-session lab has no Sesame layer, no replay handling and no torsion-free check, so neither attack nor its fix is demonstrated, and the paper does not change what exhibits 1 and 2 show about a modeled curve break.
@@ -88,13 +94,6 @@ npm run mutate revert ratchet-grant-is-not-a-recovery
 is what the runtime coverage rule in `globalTeardown` reads. A narrowed run that
 leaves that file out cannot answer the rule and says so rather than passing
 quietly.
-
-## Related Demos
-
-- [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) — the full browser-demo catalog.
-- [Signal X3DH specification](https://signal.org/docs/specifications/x3dh/) — the classical handshake PQXDH extends.
-- [Signal Double Ratchet specification](https://signal.org/docs/specifications/doubleratchet/) — the post-handshake ratchet modeled here only at one reduced boundary.
-- [Signal Protocol and Post-Quantum Ratchets](https://signal.org/blog/spqr/) — where SPQR and the Triple Ratchet take the story next.
 
 ## Build & Verify
 
@@ -219,17 +218,16 @@ Primary sources: [PQXDH Revision 3](https://signal.org/docs/specifications/pqxdh
 
 All operations run on the main browser thread for inspectability. A handshake performs four X25519 agreements per party, one ML-KEM-1024 encapsulation and decapsulation, two HKDF derivations, and one AES-GCM round trip. This is intentionally a single-session teaching workload, not a throughput benchmark; JavaScript timing is not constant-time and must not be treated as side-channel evidence.
 
----
-
-*One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
 ## Further reading
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **PQXDH specification.** Ehren Kret, Rolfe Schmidt. The PQXDH Key Agreement Protocol. Revision 3, 2023-05-24. [Official specification](https://signal.org/docs/specifications/pqxdh/). Protocol reference; the lab separately documents its signature and KEM implementation choices.
+- **Formal analysis of PQXDH.** Karthikeyan Bhargavan, Charlie Jacomme, Franziskus Kiefer, Rolfe Schmidt. Formal verification of the PQXDH Post-Quantum key agreement protocol for end-to-end secure messaging. USENIX Security Symposium, 2024. [USENIX Security 2024 paper](https://www.usenix.org/conference/usenixsecurity24/presentation/bhargavan). Specifies PQXDH formally and checks with ProVerif and CryptoVerif whether it keeps X3DH’s guarantees and resists harvest-now-decrypt-later attacks, the threat behind this lab’s curve-break model; it found flaws in the specification that were fixed with the designers in an updated version.
+- **Forward-secrecy attacks on Signal’s ratchet and PQXDH setup.** Vincent Cheval, Charlie Jacomme, Jessica Richards. Automated Formal Analysis of Signal’s Double Ratchet: Attacks, Fixes and Security Proofs. IEEE Symposium on Security and Privacy (S&P), 2026. [doi:10.1109/sp63933.2026.00120](https://doi.org/10.1109/sp63933.2026.00120). Analyses the Double Ratchet, with partial results for its composition with PQXDH, and reports three attacks that weakened or broke forward secrecy, two of them in Signal’s implementation, all since fixed; this lab’s research update explains the two that touch the PQXDH initial message, including a replay in sessions that used the last-resort PQ prekey of the reuse exhibit.
+- **Post-compromise security, defined.** Katriel Cohn-Gordon, Cas Cremers, Luke Garratt. On Post-Compromise Security. IEEE Computer Security Foundations Symposium (CSF), 2016. [doi:10.1109/csf.2016.19](https://doi.org/10.1109/csf.2016.19). Gives the first definitions of security for a party whose secrets have already been compromised and shows when it can and cannot be achieved; the reduced ratchet exhibit tests that healing, which a classical X25519 step gives against a classical observer but not against the curve-break model.
 - **X25519 primitive.** A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016. [doi:10.17487/RFC7748](https://doi.org/10.17487/RFC7748). The function and encoding specification used by the handshake.
 - **ML-KEM primitive.** National Institute of Standards and Technology (US). Module-lattice-based key-encapsulation mechanism standard. FIPS 203, National Institute of Standards and Technology (U.S.), 2024. [doi:10.6028/NIST.FIPS.203](https://doi.org/10.6028/NIST.FIPS.203). The algorithm standard for the lab’s selected KEM instance.
 - **HKDF primitive.** Hugo Krawczyk, Pasi Eronen. HMAC-based Extract-and-Expand Key Derivation Function (HKDF). RFC 5869, 2010. [doi:10.17487/RFC5869](https://doi.org/10.17487/RFC5869). The extract-and-expand KDF used for the shared-secret derivation.
@@ -238,3 +236,22 @@ All operations run on the main browser thread for inspectability. A handshake pe
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [X3DH Wire](https://systemslibrarian.github.io/crypto-lab-x3dh-wire/)
+- [Ratchet Wire](https://systemslibrarian.github.io/crypto-lab-ratchet-wire/)
+- [KEM Trap](https://systemslibrarian.github.io/crypto-lab-kem-trap/)
+- [Hybrid Wire](https://systemslibrarian.github.io/crypto-lab-hybrid-wire/)
+- [Harvest Vault](https://systemslibrarian.github.io/crypto-lab-harvest-vault/)
+- [PQ TLS Handshake](https://systemslibrarian.github.io/crypto-lab-pq-tls-handshake/)
+
+<!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*One of the browser demos in the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

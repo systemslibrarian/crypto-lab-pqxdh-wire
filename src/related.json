@@ -1,0 +1,8 @@
+[
+  { "id": "x3dh-wire", "title": "X3DH Wire" },
+  { "id": "ratchet-wire", "title": "Ratchet Wire" },
+  { "id": "kem-trap", "title": "KEM Trap" },
+  { "id": "hybrid-wire", "title": "Hybrid Wire" },
+  { "id": "harvest-vault", "title": "Harvest Vault" },
+  { "id": "pq-tls-handshake", "title": "PQ TLS Handshake" }
+]

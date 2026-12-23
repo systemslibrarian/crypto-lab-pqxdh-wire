@@ -11,6 +11,33 @@
     "note": "Protocol reference; the lab separately documents its signature and KEM implementation choices."
   },
   {
+    "label": "Formal analysis of PQXDH",
+    "citation": "Karthikeyan Bhargavan, Charlie Jacomme, Franziskus Kiefer, Rolfe Schmidt. Formal verification of the PQXDH Post-Quantum key agreement protocol for end-to-end secure messaging. USENIX Security Symposium, 2024.",
+    "doi": null,
+    "catalogId": "CL1527",
+    "checkedUtc": "2026-12-23",
+    "officialSource": "https://www.usenix.org/conference/usenixsecurity24/presentation/bhargavan",
+    "linkLabel": "USENIX Security 2024 paper",
+    "noDoiReason": "USENIX Security proceedings papers carry no DOI; OpenAlex W4403362997 lists this paper without one, so the link is the official USENIX page.",
+    "note": "Specifies PQXDH formally and checks with ProVerif and CryptoVerif whether it keeps X3DH’s guarantees and resists harvest-now-decrypt-later attacks, the threat behind this lab’s curve-break model; it found flaws in the specification that were fixed with the designers in an updated version."
+  },
+  {
+    "label": "Forward-secrecy attacks on Signal’s ratchet and PQXDH setup",
+    "citation": "Vincent Cheval, Charlie Jacomme, Jessica Richards. Automated Formal Analysis of Signal’s Double Ratchet: Attacks, Fixes and Security Proofs. IEEE Symposium on Security and Privacy (S&P), 2026.",
+    "doi": "10.1109/sp63933.2026.00120",
+    "catalogId": "CL091",
+    "checkedUtc": "2026-12-23",
+    "note": "Analyses the Double Ratchet, with partial results for its composition with PQXDH, and reports three attacks that weakened or broke forward secrecy, two of them in Signal’s implementation, all since fixed; this lab’s research update explains the two that touch the PQXDH initial message, including a replay in sessions that used the last-resort PQ prekey of the reuse exhibit."
+  },
+  {
+    "label": "Post-compromise security, defined",
+    "citation": "Katriel Cohn-Gordon, Cas Cremers, Luke Garratt. On Post-Compromise Security. IEEE Computer Security Foundations Symposium (CSF), 2016.",
+    "doi": "10.1109/csf.2016.19",
+    "catalogId": "EP2016-0221",
+    "checkedUtc": "2026-12-23",
+    "note": "Gives the first definitions of security for a party whose secrets have already been compromised and shows when it can and cannot be achieved; the reduced ratchet exhibit tests that healing, which a classical X25519 step gives against a classical observer but not against the curve-break model."
+  },
+  {
     "label": "X25519 primitive",
     "citation": "A. Langley, M. Hamburg, S. Turner. Elliptic Curves for Security. RFC 7748, RFC Editor, 2016.",
     "doi": "10.17487/RFC7748",
