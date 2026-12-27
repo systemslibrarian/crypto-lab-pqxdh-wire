@@ -102,6 +102,14 @@ export const MEASUREMENT_PATTERN =
 /** A short integer standing alone in a definition list — "6", "42", "1,568". */
 export const BARE_INTEGER_PATTERN = /^\d{1,3}(?:,\d{3})*$/
 
+/**
+ * The Challenge panel is left out of this walk. It is the shared panel of the fleet, its outcomes
+ * exist only after a student's program has run, and the code that decides them has its own list of
+ * deliberate mistakes: scripts/challenge-mutations.mjs, checked by e2e/challenge.spec.ts and
+ * `npm run test:challenge-mutations`. Everything else on the page stays inside the rules.
+ */
+export const OWN_RULES_SELECTOR = '#challenge'
+
 export interface VerdictViolation {
   state: string
   kind: 'word' | 'styling' | 'measurement'
@@ -117,7 +125,8 @@ export interface VerdictScan {
 
 export async function scanVerdicts(page: Page, state: string): Promise<VerdictScan> {
   return page.evaluate(
-    ([stateLabel, words, styleSelector, regionSelector, measurementSource, bareIntegerSource]) => {
+    ([stateLabel, words, styleSelector, regionSelector, measurementSource, bareIntegerSource, ownRules]) => {
+      const outside = (element: Element): boolean => element.closest(ownRules) === null
       const describe = (element: Element): string => {
         const id = element.id ? `#${element.id}` : ''
         const cls = element.className && typeof element.className === 'string'
@@ -133,7 +142,7 @@ export async function scanVerdicts(page: Page, state: string): Promise<VerdictSc
 
       const markers = [
         ...new Set(
-          [...document.querySelectorAll('[data-verdict]')].map(
+          [...document.querySelectorAll('[data-verdict]')].filter(outside).map(
             (element) => (element as HTMLElement).dataset.verdict ?? '',
           ),
         ),
@@ -141,7 +150,7 @@ export async function scanVerdicts(page: Page, state: string): Promise<VerdictSc
 
       const claims = [
         ...new Set(
-          [...document.querySelectorAll('[data-claim]')].map(
+          [...document.querySelectorAll('[data-claim]')].filter(outside).map(
             (element) => (element as HTMLElement).dataset.claim ?? '',
           ),
         ),
@@ -155,7 +164,7 @@ export async function scanVerdicts(page: Page, state: string): Promise<VerdictSc
       }> = []
 
       for (const element of document.querySelectorAll(styleSelector)) {
-        if (element.closest('[data-verdict]')) continue
+        if (element.closest('[data-verdict]') || !outside(element)) continue
         if (!isVisible(element)) continue
         violations.push({
           state: stateLabel,
@@ -170,7 +179,7 @@ export async function scanVerdicts(page: Page, state: string): Promise<VerdictSc
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const owner = node.parentElement
         if (!owner) continue
-        if (owner.closest('[data-verdict]')) continue
+        if (owner.closest('[data-verdict]') || !outside(owner)) continue
         if (!isVisible(owner)) continue
         const text = node.textContent ?? ''
         const hits = [...new Set([...text.matchAll(pattern)].map((match) => match[1]))]
@@ -219,6 +228,7 @@ export async function scanVerdicts(page: Page, state: string): Promise<VerdictSc
       RESULT_REGION_SELECTOR,
       MEASUREMENT_PATTERN.source,
       BARE_INTEGER_PATTERN.source,
+      OWN_RULES_SELECTOR,
     ] as const,
   )
 }

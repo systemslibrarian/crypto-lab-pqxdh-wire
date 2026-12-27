@@ -17,6 +17,7 @@ This is not production cryptography. It uses Ed25519 instead of XEdDSA and stand
 5. **Forge authentication** — grant an active model Bob's classical signing and curve identity secrets; every check passes while Alice talks to the adversary.
 6. **Follow the ratchet** — run a reduced three-step X25519 root-key model. The adversary keeps its own root chain, advanced only from the public transcript plus whatever the model grants it, so `HEALED` and `NO RECOVERY — OBSERVER STILL READS EACH ROOT` are outcomes of comparing the two chains. Root changes alone do not establish recovery.
 7. **Diff X3DH and PQXDH** — inspect the 32-byte KDF addition and the 1,568-byte KEM ciphertext. For X25519, the full KDF inputs are 160 and 192 bytes with DH4, or 128 and 160 bytes without it. The initial message also references the PQ prekey. Total overhead depends on the encoding.
+8. **Challenge** — write a Python program that says which broken keys are enough to read a recorded session, and which are enough to pose as Bob, and measure it over fresh games. See [below](#challenge-predict-which-breaks-are-enough).
 
 The two prekey signatures are checked under the bundle’s supplied signing key. Verifying the intended contact’s identity key requires a separate authenticated channel (§4.1). Each peer reconstructs AES-GCM associated data locally from the two raw 32-byte X25519 keys and the 1,568-byte ML-KEM key. The resulting 1,632 bytes are separate from the transmitted fields. Revision 3 requires including the encoded KEM key when the KEM ciphertext itself does not bind it (§§3.3–3.4, 4.12).
 
@@ -35,6 +36,29 @@ Do not use this code as a messaging protocol, a libsignal-compatible implementat
 Complete the five handshake steps, inspect every KDF input, enable each adversary capability, then run the signature, KEM-ciphertext, prekey-reuse, impersonation, and ratchet fixtures.
 
 Every outcome the page renders carries a `data-verdict` marker and every number it renders carries a `data-claim` marker, and every marker of either kind is killed by a recorded mutation (below). No verdict and no measurement on this page is a constant.
+
+## Challenge: Predict Which Breaks Are Enough
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-pqxdh-wire/#challenge) lets students write and run Python in the page. It has one exercise, at advanced level.
+
+| The program receives | It must return |
+| --- | --- |
+| eight attackers, each with a goal, the private keys that it has, whether it has the ML-KEM secret, and the pairs of keys behind the DH values | a list of eight answers, in the same order: `True` if the attacker succeeds |
+
+A game is won only when all answers agree with the lab. The lab computes no outcome before it has the answers. It then runs every session with the same handshake code as the exhibits and lets each attacker try with exactly the keys that it has.
+
+| Program | Predicted wins | Why |
+| --- | --- | --- |
+| The worked solution | every game | Reading needs one private key of every pair and the lattice break. Posing as Bob needs his signing key and his identity key, and no lattice break. |
+| The starter, which answers `False` for every attacker | none | In every game three or four attackers succeed. |
+| A program that asks for both private keys of a pair | none | Every game has an attacker that reads with one key of a pair. |
+| The best guess without the facts | 1 in 126 | The answers are drawn first. The 126 lists with three or four `True` are equally likely. |
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. An exception, a wrong return type or a timeout stops the run as an error and is never counted as a win. The result is about what follows once a key is broken, and not about how hard that is.
+
+The rules of the game are in `src/challenge/which-breaks.ts`. Python runs in the browser with Pyodide, which is served from this site and is loaded only after the first run.
+
+**Python kit.** The panel links to `pqxdh-wire-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else, so it uses its own X25519 and Ed25519, an X25519 stand-in for ML-KEM, and HMAC-SHA-256 instead of AES-GCM. Its source is in [`python/`](python/), with its own [README](python/README.md).
 
 ## What Can Go Wrong
 
@@ -97,7 +121,14 @@ quietly.
 
 ## Build & Verify
 
-The repository has **51 executable tests**: 25 Vitest unit/correctness tests and 26 Playwright tests (2 accessibility, 8 claims, 12 per-marker, 4 verdict-coverage), plus one run-scoped coverage rule checked in `globalTeardown` rather than as a test.
+Without the Challenge, the repository has **51 executable tests**: 25 Vitest unit/correctness tests and 26 Playwright tests (2 accessibility, 8 claims, 12 per-marker, 4 verdict-coverage), plus one run-scoped coverage rule checked in `globalTeardown` rather than as a test.
+
+The Challenge adds:
+
+- 11 unit tests: scenarios worked out by hand and run with the lab's own code, the win and lose check, fresh scenarios, and every refused answer.
+- 16 tests of the Python kit, which run with `npm run test:coverage` and need only Python 3.10 or newer.
+- 13 browser tests that run real Python in the page, with an axe check of the finished panel at three widths.
+- `npm run test:challenge-mutations`, which makes 5 deliberate mistakes in the rules, one at a time, and requires a named test to fail for each. The record is `mutation-evidence-challenge.json`.
 
 V8 coverage over the cryptographic, protocol, model, and verification modules is 95.80% statements, 95.18% branches, 91.17% functions, and 96.12% lines. CI enforces floors of 90% statements, 85% branches, 85% functions, and 90% lines.
 
@@ -122,6 +153,7 @@ until a66045f, and an auditor then found `stillReadable` in
 So coverage here is derived from the rendered page, never from a list written by
 hand:
 
+- The Challenge panel is outside this walk. Its outcomes exist only after a student's program has run, and it has its own list of deliberate mistakes (`npm run test:challenge-mutations`).
 - Every element that renders an outcome carries `data-verdict="<id>"`. There are
   eleven: `handshake-status`, `session-key-match`, `session-key-state`,
   `kdf-input-state`, `adversary-model`, `prekey-signature-abort`,

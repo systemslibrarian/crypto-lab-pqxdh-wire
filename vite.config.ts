@@ -1,7 +1,14 @@
 import { defineConfig } from 'vitest/config'
+import pyodideAssets from 'crypto-lab-hidden-bit/vite-pyodide'
+import pythonKit from 'crypto-lab-hidden-bit/vite-python-kit'
 
 export default defineConfig({
   base: '/crypto-lab-pqxdh-wire/',
+  worker: { format: 'es' as const },
+  plugins: [
+    pyodideAssets(),
+    pythonKit({ directory: 'python', fileName: 'pqxdh-wire-python-kit.zip', prefix: 'pqxdh-wire-python-kit' }),
+  ],
   test: {
     include: ['src/**/*.test.ts'],
     coverage: {

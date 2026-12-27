@@ -62,7 +62,8 @@ export async function scan(page: Page, label: string): Promise<void> {
   expect(Object.keys(NONTEXT_BASELINE), 'non-text baseline must remain empty').toEqual([])
   expect(nonText, `non-text contrast in ${label}`).toEqual([])
 
-  const scrollers = await page.locator('*').evaluateAll((elements) =>
+  // The Challenge's code box is a <textarea>: the keyboard reaches it and it has a <label>, so it needs no tabindex or role.
+  const scrollers = await page.locator('*:not(#student-code)').evaluateAll((elements) =>
     elements
       .filter((element) => /auto|scroll/.test(getComputedStyle(element).overflowX + getComputedStyle(element).overflowY))
       .filter((element) => element.scrollWidth > element.clientWidth || element.scrollHeight > element.clientHeight)

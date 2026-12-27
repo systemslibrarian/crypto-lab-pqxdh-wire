@@ -16,6 +16,7 @@ import { runRatchetModel } from './model/ratchet-step.js'
 import { sessionKeysMatch } from './verify/match.js'
 import { measureWire } from './verify/wire.js'
 import { TRANSCRIPT_DIFF } from './diff/x3dh-vs-pqxdh.js'
+import { mountPqxdhWireChallenge } from './student-challenge'
 
 const app = document.querySelector<HTMLElement>('#app')
 if (!app) throw new Error('Missing #app mount')
@@ -50,6 +51,7 @@ app.innerHTML = `
         <li><a class="exhibit-strip-item" href="#exhibit-3"><span class="exhibit-strip-num" aria-hidden="true">03</span> Break it yourself</a></li>
         <li><a class="exhibit-strip-item" href="#exhibit-4"><span class="exhibit-strip-num" aria-hidden="true">04</span> What PQXDH does not buy</a></li>
         <li><a class="exhibit-strip-item" href="#exhibit-5"><span class="exhibit-strip-num" aria-hidden="true">05</span> Byte-level difference</a></li>
+        <li><a class="exhibit-strip-item" href="#challenge"><span class="exhibit-strip-num" aria-hidden="true">06</span> Challenge</a></li>
       </ol>
     </nav>
 
@@ -275,6 +277,8 @@ app.innerHTML = `
     </section>
   </div>
 `
+
+mountPqxdhWireChallenge(document.getElementById('challenge')!)
 
 // The exhibit strip: underline the exhibit in view, and land a shared
 // #exhibit-N link once the page above has been drawn into #app.

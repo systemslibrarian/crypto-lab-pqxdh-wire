@@ -38,7 +38,8 @@ import { expect, type Page } from '@playwright/test'
  *
  * - `.skip-link` — focusing it moves focus and paints an outline; it renders no
  *   claim and changes no marker. The a11y gate drives it instead.
- * - the `.exhibit-strip` links — in-page jumps to the five exhibit sections; they
+ * - the Challenge panel — it has its own spec and its own mutation list; see `OWN_RULES_SELECTOR`.
+ * - the `.exhibit-strip` links — in-page jumps to the exhibit sections and the Challenge; they
  *   scroll and underline the exhibit in view, render no claim and change no marker.
  * - the `DID NOT HEAL` branch of `#ratchet-button` — not reachable through any
  *   control, only under the `ratchet-grant-is-not-a-recovery` mutation, which is
@@ -116,7 +117,7 @@ export async function driveEveryState(
   await expect(page.locator('#impersonate-output')).toContainText('IMPERSONATED')
   await visit('impersonation fixture')
 
-  for (const summary of await page.locator('summary').all()) await summary.click()
+  for (const summary of await page.locator('#app summary').all()) await summary.click()
   await visit('all disclosures open')
 
   // The step button's sixth press is its own option: the label is now

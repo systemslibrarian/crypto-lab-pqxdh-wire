@@ -1,0 +1,40 @@
+{
+  "recordedAt": "2026-12-27T22:26:24.203Z",
+  "testFile": "src/challenge",
+  "sourceSha256": "975b15a0a6d136df1fb0e914775714d054b6d6ef129b7cd9f8cbe458070dd610",
+  "baselineArtifactSha256": "29076b15d7a87212c110960f6a48a662835a9ccfd33558b283297b94327757c1",
+  "restoredArtifactSha256": "29076b15d7a87212c110960f6a48a662835a9ccfd33558b283297b94327757c1",
+  "mutations": [
+    {
+      "name": "a game with a wrong prediction is won",
+      "file": "src/challenge/scenario-game.ts",
+      "artifactSha256": "e92ad8805e1552765e56fbcd32a55fdea715fe81d779bbb1c9561cb2c4731768",
+      "failedTest": "is won only when every prediction is right"
+    },
+    {
+      "name": "a wrong prediction counts as right",
+      "file": "src/challenge/scenario-game.ts",
+      "artifactSha256": "9e78772ffe17b50b8f112b75ab44579f21b5966d1da3d35784035fdb32d35e64",
+      "failedTest": "is won only when every prediction is right"
+    },
+    {
+      "name": "the attacker always has the ML-KEM secret",
+      "file": "src/challenge/which-breaks.ts",
+      "artifactSha256": "b8eacbfeb16c3eff50f63d9de4d265929d58ace87f707ffb297e0dbac15e4ddc",
+      "failedTest": "reproduces every attacker that was worked out by hand, with the real handshake"
+    },
+    {
+      "name": "a missing DH value is filled in for the attacker",
+      "file": "src/challenge/which-breaks.ts",
+      "artifactSha256": "785f69a5b440ce2f423601aafd546078c9b45b9bcad1b91e4cd93504427cf3dd",
+      "failedTest": "reproduces every attacker that was worked out by hand, with the real handshake"
+    },
+    {
+      "name": "Alice is shown a signature made with Bob's own key",
+      "file": "src/challenge/which-breaks.ts",
+      "artifactSha256": "1033ef092f49b4693e6ec598fcc7a06f9ca2cf81dbfb597b968d80b3975700a5",
+      "failedTest": "reproduces every attacker that was worked out by hand, with the real handshake"
+    }
+  ],
+  "allKilled": true
+}

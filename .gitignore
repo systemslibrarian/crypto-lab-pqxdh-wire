@@ -11,3 +11,4 @@ coverage/
 template.md
 CRYPTO-LAB-TEMPLATE*.md
 _MASTER-TEMPLATE.md
+__pycache__/

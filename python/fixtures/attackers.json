@@ -1,0 +1,55 @@
+{
+ "about": "Attackers with answers worked out by hand from the PQXDH specification, Revision 3, sections 3.3, 3.4 and 4.1. The page and the kit both have to reproduce them.",
+ "cases": [
+  {
+   "why": "Both breaks: all four DH values and SS are known.",
+   "case": {"goal": "read", "curve_break": ["IK_A", "EK_A", "IK_B", "SPK_B", "OPK_B", "SIGN_B"], "lattice_break": true, "dh_values": [["IK_A", "SPK_B"], ["EK_A", "IK_B"], ["EK_A", "SPK_B"], ["EK_A", "OPK_B"]]},
+   "succeeds": true
+  },
+  {
+   "why": "The full curve break without the lattice break leaves SS unknown.",
+   "case": {"goal": "read", "curve_break": ["IK_A", "EK_A", "IK_B", "SPK_B", "OPK_B", "SIGN_B"], "lattice_break": false, "dh_values": [["IK_A", "SPK_B"], ["EK_A", "IK_B"], ["EK_A", "SPK_B"], ["EK_A", "OPK_B"]]},
+   "succeeds": false
+  },
+  {
+   "why": "The lattice break alone gives SS, but no DH value.",
+   "case": {"goal": "read", "curve_break": [], "lattice_break": true, "dh_values": [["IK_A", "SPK_B"], ["EK_A", "IK_B"], ["EK_A", "SPK_B"], ["EK_A", "OPK_B"]]},
+   "succeeds": false
+  },
+  {
+   "why": "Alice's two private keys give all four DH values, as they did for Alice.",
+   "case": {"goal": "read", "curve_break": ["IK_A", "EK_A"], "lattice_break": true, "dh_values": [["IK_A", "SPK_B"], ["EK_A", "IK_B"], ["EK_A", "SPK_B"], ["EK_A", "OPK_B"]]},
+   "succeeds": true
+  },
+  {
+   "why": "SPK_B gives DH1, and EK_A gives DH2, DH3 and DH4.",
+   "case": {"goal": "read", "curve_break": ["EK_A", "SPK_B"], "lattice_break": true, "dh_values": [["IK_A", "SPK_B"], ["EK_A", "IK_B"], ["EK_A", "SPK_B"], ["EK_A", "OPK_B"]]},
+   "succeeds": true
+  },
+  {
+   "why": "Without a one-time key there is no DH4, and Bob's two keys give the other three.",
+   "case": {"goal": "read", "curve_break": ["IK_B", "SPK_B"], "lattice_break": true, "dh_values": [["IK_A", "SPK_B"], ["EK_A", "IK_B"], ["EK_A", "SPK_B"]]},
+   "succeeds": true
+  },
+  {
+   "why": "The same two keys do not give DH4, which needs EK_A or OPK_B.",
+   "case": {"goal": "read", "curve_break": ["IK_B", "SPK_B"], "lattice_break": true, "dh_values": [["IK_A", "SPK_B"], ["EK_A", "IK_B"], ["EK_A", "SPK_B"], ["EK_A", "OPK_B"]]},
+   "succeeds": false
+  },
+  {
+   "why": "SIGN_B signs the attacker's own prekeys and IK_B gives DH2. No lattice break is needed.",
+   "case": {"goal": "impersonate", "curve_break": ["IK_B", "SIGN_B"], "lattice_break": false, "dh_values": [["IK_A", "SPK_B"], ["EK_A", "IK_B"], ["EK_A", "SPK_B"], ["EK_A", "OPK_B"]]},
+   "succeeds": true
+  },
+  {
+   "why": "The bundle is accepted, but DH2 of the new session needs IK_B or Alice's new EK_A.",
+   "case": {"goal": "impersonate", "curve_break": ["IK_A", "EK_A", "SPK_B", "OPK_B", "SIGN_B"], "lattice_break": true, "dh_values": [["IK_A", "SPK_B"], ["EK_A", "IK_B"], ["EK_A", "SPK_B"], ["EK_A", "OPK_B"]]},
+   "succeeds": false
+  },
+  {
+   "why": "Without SIGN_B the attacker cannot sign its prekeys, and Alice refuses the bundle.",
+   "case": {"goal": "impersonate", "curve_break": ["IK_A", "EK_A", "IK_B", "SPK_B", "OPK_B"], "lattice_break": true, "dh_values": [["IK_A", "SPK_B"], ["EK_A", "IK_B"], ["EK_A", "SPK_B"], ["EK_A", "OPK_B"]]},
+   "succeeds": false
+  }
+ ]
+}

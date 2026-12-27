@@ -100,7 +100,7 @@ body {
 #app a { color: var(--cyan); text-decoration: underline; text-underline-offset: .2em; }
 #app code, #app output, #app dd { font-family: 'DM Mono', monospace; }
 
-/* The exhibit strip, a jump menu to the five exhibit sections. --strip-line is the cell boundary (the lab's
+/* The exhibit strip, a jump menu to the exhibit sections and the Challenge. --strip-line is the cell boundary (the lab's
    --border-strong, 3:1 against the page and a cell). Each cell draws its own top and left line; the list draws the
    right and bottom edge. The item rules carry #app so the lab's `#app a` link colour does not reach the cells. */
 .exhibit-strip { --strip-line: var(--control-border, var(--border-strong, var(--border))); margin: 1.25rem 0; }
@@ -346,6 +346,46 @@ td { color: var(--text-dim); font: .72rem/1.45 'DM Mono', monospace; }
 .verdict-alarm .verdict-icon { border-color: var(--alarm); }
 .verdict-alarm strong { color: var(--alarm); }
 
+/* The Challenge. The shared panel brings its own stylesheet and reads the --student-* names;
+   they point at this lab's own colours. */
+.cl-hero + .challenge-callout { margin: 0 0 1.25rem; border: 1px solid var(--accent); background: var(--surface); }
+#app .challenge-callout a { color: var(--accent); font-weight: 700; }
+#challenge {
+  --student-accent: var(--accent);
+  --student-accent-hover: #ffa3cb;
+  --student-accent-ink: var(--accent-ink);
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--surface-raised);
+  --student-surface: var(--surface);
+  --student-surface-2: var(--surface-raised);
+  --student-surface-3: var(--surface-soft);
+  --student-border: var(--border);
+  --student-border-strong: var(--border-strong);
+  --student-text: var(--text);
+  --student-text-dim: var(--text-dim);
+  --student-text-muted: #ada7b1;
+  --student-neutral: #ada7b1;
+  --student-neutral-bg: var(--surface-raised);
+  --student-ok: var(--success);
+  --student-ok-bg: #10271a;
+  --student-ok-ink: var(--text);
+  --student-warning: var(--gold);
+  --student-warning-bg: #2b2412;
+  --student-alarm: var(--alarm);
+  --student-alarm-bg: #301a14;
+  --student-alarm-ink: var(--text);
+  --student-mono: 'DM Mono', monospace;
+  --student-display: 'Space Grotesk', sans-serif;
+  scroll-margin-top: 1rem;
+  margin: 0 0 clamp(2rem, 5vw, 3.5rem);
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+#challenge .verdict strong { color: inherit; }
+#challenge details { padding: .8rem 1rem; }
+#challenge #student-trace { max-height: 20rem; overflow-y: auto; }
 /* The end of the page: Further reading, Related demos and the verse, in the content column after <main>. */
 #further-reading,
 .related-demos,
