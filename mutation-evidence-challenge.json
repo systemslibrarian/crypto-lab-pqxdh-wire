@@ -1,38 +1,38 @@
 {
-  "recordedAt": "2026-12-27T22:26:24.203Z",
+  "recordedAt": "2026-12-28T16:28:22.627Z",
   "testFile": "src/challenge",
   "sourceSha256": "975b15a0a6d136df1fb0e914775714d054b6d6ef129b7cd9f8cbe458070dd610",
-  "baselineArtifactSha256": "29076b15d7a87212c110960f6a48a662835a9ccfd33558b283297b94327757c1",
-  "restoredArtifactSha256": "29076b15d7a87212c110960f6a48a662835a9ccfd33558b283297b94327757c1",
+  "baselineArtifactSha256": "a71911129e2402d34cd34a74ba81ac3ae2ca6763ffe4f1f901fad8fcf217a5db",
+  "restoredArtifactSha256": "a71911129e2402d34cd34a74ba81ac3ae2ca6763ffe4f1f901fad8fcf217a5db",
   "mutations": [
     {
       "name": "a game with a wrong prediction is won",
       "file": "src/challenge/scenario-game.ts",
-      "artifactSha256": "e92ad8805e1552765e56fbcd32a55fdea715fe81d779bbb1c9561cb2c4731768",
+      "artifactSha256": "189571d21b5b86fada1a9daf1fde2cdd07a2ae19dc67b4b97645efec68d04e3c",
       "failedTest": "is won only when every prediction is right"
     },
     {
       "name": "a wrong prediction counts as right",
       "file": "src/challenge/scenario-game.ts",
-      "artifactSha256": "9e78772ffe17b50b8f112b75ab44579f21b5966d1da3d35784035fdb32d35e64",
+      "artifactSha256": "5b01b4fa051d0dc23e6f5854e74d1e2f1008d3346ebaa8a624d67ba8b680cae7",
       "failedTest": "is won only when every prediction is right"
     },
     {
       "name": "the attacker always has the ML-KEM secret",
       "file": "src/challenge/which-breaks.ts",
-      "artifactSha256": "b8eacbfeb16c3eff50f63d9de4d265929d58ace87f707ffb297e0dbac15e4ddc",
+      "artifactSha256": "a35f4e6a14301b6fafb742e6f48ace2c3f3f16086f69471ad8bf4081fa3f4269",
       "failedTest": "reproduces every attacker that was worked out by hand, with the real handshake"
     },
     {
       "name": "a missing DH value is filled in for the attacker",
       "file": "src/challenge/which-breaks.ts",
-      "artifactSha256": "785f69a5b440ce2f423601aafd546078c9b45b9bcad1b91e4cd93504427cf3dd",
+      "artifactSha256": "3428fb0db73ce8e927a4e3bf110a01309473f47b82d83924d542d62555897764",
       "failedTest": "reproduces every attacker that was worked out by hand, with the real handshake"
     },
     {
       "name": "Alice is shown a signature made with Bob's own key",
       "file": "src/challenge/which-breaks.ts",
-      "artifactSha256": "1033ef092f49b4693e6ec598fcc7a06f9ca2cf81dbfb597b968d80b3975700a5",
+      "artifactSha256": "f9355ebe4edca37ece793018129791b388c29c1e48c7048cf4ca9063bdbe28e8",
       "failedTest": "reproduces every attacker that was worked out by hand, with the real handshake"
     }
   ],

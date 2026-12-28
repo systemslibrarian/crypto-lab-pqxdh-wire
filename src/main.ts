@@ -234,7 +234,7 @@ app.innerHTML = `
           <output id="ratchet-output" class="fixture-output" data-verdict="ratchet-heal" aria-live="polite">Not run</output>
         </article>
       </div>
-      <p class="what-this-isnt"><strong>What this isn't:</strong> this is one DH-root update, not the Double Ratchet message-key schedule, skipped-key handling, or full protocol. SPQR and the Triple Ratchet add post-quantum healing; deniability proofs and prekey-server behavior are also out of scope.</p>
+      <p class="what-this-isnt"><strong>What this isn't:</strong> this is three DH-root updates, not the Double Ratchet message-key schedule, skipped-key handling, or full protocol. SPQR and the Triple Ratchet add post-quantum healing; deniability proofs and prekey-server behavior are also out of scope.</p>
     </section>
 
     <section class="detail-band" id="exhibit-5" aria-labelledby="detail-title">

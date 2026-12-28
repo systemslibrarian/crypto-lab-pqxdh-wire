@@ -191,5 +191,5 @@ test('reaches both reduced-ratchet negative-claim outcomes', async ({ page }) =>
   await expect(page.locator('[data-test="ratchet-roots"]')).toHaveCount(0)
   await page.locator('#ratchet-button').click()
   await expect(page.locator('#ratchet-output')).toContainText('NO RECOVERY — OBSERVER STILL READS EACH ROOT')
-  await expect(page.getByText('this is one DH-root update', { exact: false })).toBeVisible()
+  await expect(page.getByText('this is three DH-root updates', { exact: false })).toBeVisible()
 })

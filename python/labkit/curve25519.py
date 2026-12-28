@@ -3,8 +3,8 @@
 This code is slow, and the time it needs depends on the private key. Never use it for real data.
 
 X25519 follows RFC 7748, sections 5 and 6.1. XEdDSA lets one X25519 key pair also make and check
-signatures, as the lab on the page does. Its point arithmetic follows RFC 8032, section 5.1.
-The kit's tests compare this file with the values published in both documents.
+signatures. The lab on the page signs with separate Ed25519 keys instead. The point arithmetic here
+follows RFC 8032, section 5.1. The kit's tests compare X25519 with the values published in RFC 7748.
 """
 
 import hashlib

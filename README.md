@@ -10,14 +10,16 @@ This is not production cryptography. It uses Ed25519 instead of XEdDSA and stand
 
 ## Exhibits
 
-1. **Build the transcript** — publish Bob's signed bundle, derive Alice's four DH outputs and KEM secret, send the initial message, derive independently as Bob, and compare the session keys.
-2. **Open the boxes** — grant a model every X25519 private key, then separately grant the ML-KEM shared secret and watch the adversary recompute only when all inputs exist.
-3. **Break real checks** — corrupt the signed ML-KEM prekey and flip a ciphertext bit against the actual Ed25519, ML-KEM, and AES-GCM paths.
-4. **Reuse the fallback** — exhaust one-time PQ prekeys and watch the page measure three facts before it says anything: that the served key really is the last-resort key, that both sessions cite one PQ prekey id, and that the per-session KEM secrets still differ. It does not claim reuse alone reveals either session key.
-5. **Forge authentication** — grant an active model Bob's classical signing and curve identity secrets; every check passes while Alice talks to the adversary.
-6. **Follow the ratchet** — run a reduced three-step X25519 root-key model. The adversary keeps its own root chain, advanced only from the public transcript plus whatever the model grants it, so `HEALED` and `NO RECOVERY — OBSERVER STILL READS EACH ROOT` are outcomes of comparing the two chains. Root changes alone do not establish recovery.
-7. **Diff X3DH and PQXDH** — inspect the 32-byte KDF addition and the 1,568-byte KEM ciphertext. For X25519, the full KDF inputs are 160 and 192 bytes with DH4, or 128 and 160 bytes without it. The initial message also references the PQ prekey. Total overhead depends on the encoding.
-8. **Challenge** — write a Python program that says which broken keys are enough to read a recorded session, and which are enough to pose as Bob, and measure it over fresh games. See [below](#challenge-predict-which-breaks-are-enough).
+1. **Live handshake** — publish Bob's signed bundle, derive Alice's four DH outputs and KEM secret, send the initial message, derive independently as Bob, and compare the session keys.
+2. **Adversary workbench** — grant a model every X25519 private key, then separately grant the ML-KEM shared secret and watch the adversary recompute only when all inputs exist.
+3. **Break it yourself** — three checks:
+   - **Break real checks** — corrupt the signed ML-KEM prekey and flip a ciphertext bit against the actual Ed25519, ML-KEM, and AES-GCM paths.
+   - **Reuse the fallback** — exhaust one-time PQ prekeys and watch the page measure three facts before it says anything: that the served key really is the last-resort key, that both sessions cite one PQ prekey id, and that the per-session KEM secrets still differ. It does not claim reuse alone reveals either session key.
+4. **What PQXDH does not buy** — two missing guarantees:
+   - **Forge authentication** — grant an active model Bob's classical signing and curve identity secrets; every check passes while Alice talks to the adversary.
+   - **Follow the ratchet** — run a reduced three-step X25519 root-key model. The adversary keeps its own root chain, advanced only from the public transcript plus whatever the model grants it, so `HEALED` and `NO RECOVERY — OBSERVER STILL READS EACH ROOT` are outcomes of comparing the two chains. Root changes alone do not establish recovery.
+5. **Byte-level difference** — inspect the 32-byte KDF addition and the 1,568-byte KEM ciphertext. For X25519, the full KDF inputs are 160 and 192 bytes with DH4, or 128 and 160 bytes without it. The initial message also references the PQ prekey. Total overhead depends on the encoding.
+6. **Challenge** — write a Python program that says which broken keys are enough to read a recorded session, and which are enough to pose as Bob, and measure it over fresh games. See [below](#challenge-predict-which-breaks-are-enough).
 
 The two prekey signatures are checked under the bundle’s supplied signing key. Verifying the intended contact’s identity key requires a separate authenticated channel (§4.1). Each peer reconstructs AES-GCM associated data locally from the two raw 32-byte X25519 keys and the 1,568-byte ML-KEM key. The resulting 1,632 bytes are separate from the transmitted fields. Revision 3 requires including the encoded KEM key when the KEM ciphertext itself does not bind it (§§3.3–3.4, 4.12).
 
@@ -58,7 +60,7 @@ The page counts wins over 10 to 20 fresh games and shows the success rate with a
 
 The rules of the game are in `src/challenge/which-breaks.ts`. Python runs in the browser with Pyodide, which is served from this site and is loaded only after the first run.
 
-**Python kit.** The panel links to `pqxdh-wire-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else, so it uses its own X25519 and Ed25519, an X25519 stand-in for ML-KEM, and HMAC-SHA-256 instead of AES-GCM. Its source is in [`python/`](python/), with its own [README](python/README.md).
+**Python kit.** The panel links to `pqxdh-wire-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else, so it uses its own X25519, XEdDSA signatures instead of Ed25519, an X25519 stand-in for ML-KEM, and HMAC-SHA-256 instead of AES-GCM. Its source is in [`python/`](python/), with its own [README](python/README.md).
 
 ## What Can Go Wrong
 
@@ -83,7 +85,7 @@ The specifications on either side of this handshake:
 
 ## Research update — 15 November 2026
 
-[Cheval, Jacomme and Richards, ePrint 2026/727](https://eprint.iacr.org/2026/727) (full version of an IEEE S&P 2026 paper, posted 14 April 2026) analysed the Double Ratchet composed with PQXDH in ProVerif and reported two forward-secrecy weaknesses in libsignal's handling of the PQXDH initial message, both of which they say Signal fixed in libsignal within a week of the report: a PQXDH initial message for a session with no one-time curve prekey could be replayed by mangling Alice's X25519 ephemeral public key with a small-order component, so Bob derived two sessions with the same SK (closed by a torsion-free key check); and an unconfirmed initial state holding Bob's signed-prekey private key could be committed to memory when the confirmation ciphertext was tried against other sessions (closed by no longer trying them). Both need a later compromise of stored state to matter — the authors stress the weak-state issue does not affect secrecy or authentication without one — and the replay hit sessions that had no one-time curve prekey and used the signed last-resort PQ prekey. The weak-state issue additionally requires the ML-KEM/Kyber component to be broken: the paper frames it, under the assumption that Kyber is insecure and X25519 is secure, as a loss of PQXDH's hybrid forward secrecy. Exhibit 4 here reuses that last-resort key but measures only the reuse itself; this single-session lab has no Sesame layer, no replay handling and no torsion-free check, so neither attack nor its fix is demonstrated, and the paper does not change what exhibits 1 and 2 show about a modeled curve break.
+[Cheval, Jacomme and Richards, ePrint 2026/727](https://eprint.iacr.org/2026/727) (full version of an IEEE S&P 2026 paper, posted 14 April 2026) analysed the Double Ratchet composed with PQXDH in ProVerif and reported two forward-secrecy weaknesses in libsignal's handling of the PQXDH initial message, both of which they say Signal fixed in libsignal within a week of the report: a PQXDH initial message for a session with no one-time curve prekey could be replayed by mangling Alice's X25519 ephemeral public key with a small-order component, so Bob derived two sessions with the same SK (closed by a torsion-free key check); and an unconfirmed initial state holding Bob's signed-prekey private key could be committed to memory when the confirmation ciphertext was tried against other sessions (closed by no longer trying them). Both need a later compromise of stored state to matter — the authors stress the weak-state issue does not affect secrecy or authentication without one — and the replay hit sessions that had no one-time curve prekey and used the signed last-resort PQ prekey. The weak-state issue additionally requires the ML-KEM/Kyber component to be broken: the paper frames it, under the assumption that Kyber is insecure and X25519 is secure, as a loss of PQXDH's hybrid forward secrecy. Exhibit 3 here reuses that last-resort key but measures only the reuse itself; this single-session lab has no Sesame layer, no replay handling and no torsion-free check, so neither attack nor its fix is demonstrated, and the paper does not change what exhibits 1 and 2 show about a modeled curve break.
 
 ## How to Run Locally
 
@@ -121,7 +123,7 @@ quietly.
 
 ## Build & Verify
 
-Without the Challenge, the repository has **51 executable tests**: 25 Vitest unit/correctness tests and 26 Playwright tests (2 accessibility, 8 claims, 12 per-marker, 4 verdict-coverage), plus one run-scoped coverage rule checked in `globalTeardown` rather than as a test.
+Without the Challenge, the repository has **53 executable tests**: 25 Vitest unit/correctness tests and 28 Playwright tests (2 accessibility, 9 claims, 13 per-marker, 4 verdict-coverage), plus one run-scoped coverage rule checked in `globalTeardown` rather than as a test.
 
 The Challenge adds:
 
@@ -130,7 +132,7 @@ The Challenge adds:
 - 13 browser tests that run real Python in the page, with an axe check of the finished panel at three widths.
 - `npm run test:challenge-mutations`, which makes 5 deliberate mistakes in the rules, one at a time, and requires a named test to fail for each. The record is `mutation-evidence-challenge.json`.
 
-V8 coverage over the cryptographic, protocol, model, and verification modules is 95.80% statements, 95.18% branches, 91.17% functions, and 96.12% lines. CI enforces floors of 90% statements, 85% branches, 85% functions, and 90% lines.
+V8 coverage over the cryptographic, protocol, model, and verification modules is 96.57% statements, 96.55% branches, 91.42% functions, and 96.94% lines. CI enforces floors of 90% statements, 85% branches, 85% functions, and 90% lines.
 
 Three specification known-answer tests are pinned in source:
 
